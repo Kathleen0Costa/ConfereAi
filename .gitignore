@@ -34,6 +34,7 @@ yarn-error.log*
 .env*
 !.env.example
 /supabase/seed.local.sql
+/supabase/.temp/
 /resources/templates/*
 *.xlsx
 /playwright-report/
