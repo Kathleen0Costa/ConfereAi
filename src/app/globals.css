@@ -666,7 +666,7 @@ tr[data-color="red"] td:first-child {
 }
 .scanner-dialog {
   width: min(92vw, 40rem);
-  max-height: 90svh;
+  max-height: 90dvh;
   padding: 1rem;
   margin: auto;
   overflow: auto;
@@ -679,21 +679,29 @@ tr[data-color="red"] td:first-child {
 .camera {
   position: relative;
   overflow: hidden;
-  min-height: 13rem;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 42svh;
   border-radius: 0.7rem;
   background: #26252d;
-  display: grid;
-  place-items: center;
 }
 .camera video {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-height: 60svh;
+  height: 100%;
+  object-fit: cover;
 }
 .camera-frame {
   position: absolute;
-  inset: 25% 10%;
+  top: 50%;
+  left: 50%;
+  width: min(84%, 100svh);
+  aspect-ratio: 4 / 1;
+  transform: translate(-50%, -50%);
   border: 2px solid #fff;
-  border-radius: 0.7rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 25%);
   pointer-events: none;
 }
 .fab {

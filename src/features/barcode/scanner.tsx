@@ -130,7 +130,7 @@ export function Scanner({
               </Button>
             </div>
             <p className="muted">
-              Posicione o código de barras dentro da área demarcada.
+              Centralize o código de barras na faixa horizontal.
             </p>
             <div className="camera">
               <video ref={video} muted playsInline />
