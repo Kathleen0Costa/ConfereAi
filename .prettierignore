@@ -1,0 +1,8 @@
+.next/
+node_modules/
+pnpm-lock.yaml
+supabase/seed.local.sql
+resources/templates/
+test-results/
+playwright-report/
+next-env.d.ts

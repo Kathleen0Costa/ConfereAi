@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ConfereAI
 
-## Getting Started
+Gestão patrimonial e conferência anual da 1ª Unidade Regional – Belo Horizonte do DER-MG. A aplicação usa Next.js, Supabase Auth e PostgreSQL com RLS. A interface está em português, com valores em BRL e datas em America/Sao_Paulo.
 
-First, run the development server:
+## Desenvolvimento
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```sh
+corepack pnpm install --frozen-lockfile
+supabase start
+supabase db reset
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Copie `.env.example` para `.env.local`, preencha a URL e a chave publicável do Supabase iniciado e use `pnpm dev`. Crie as contas no Supabase Auth com cadastro público desativado e autorize os administradores conforme o procedimento de [provisionamento](docs/security.md#provisionamento). Se for utilizar Google, siga a [configuração OAuth](docs/deployment.md#oauth-google).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+As migrations cadastram a unidade, três complexos e onze salas. O seed dos 34 servidores foi gerado como `supabase/seed.local.sql`, ignorado pelo Git. Aplique-o no banco privado pelo SQL Editor ou com `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/seed.local.sql`. Em outro checkout, gere esse arquivo a partir da seção de servidores do documento original com `node scripts/create-private-seed.mjs <caminho-da-especificação>`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+A exportação oficial requer o XLSX original em armazenamento privado no servidor. Configure seu caminho em `INVENTORY_TEMPLATE_PATH`. Consulte [importação e exportações](docs/import-export.md).
 
-## Learn More
+## Verificação
 
-To learn more about Next.js, take a look at the following resources:
+```sh
+pnpm test
+pnpm lint
+pnpm build
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Os testes de banco aplicam as migrations reais em PostgreSQL embarcado e usam papéis sintéticos de teste. Para os cenários com login, configure o Supabase de homologação e as variáveis `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`, `E2E_UNAUTHORIZED_EMAIL` e `E2E_UNAUTHORIZED_PASSWORD` apenas no ambiente de execução. Use o [roteiro mobile](docs/inventory-workflow.md#roteiro-manual-em-android-e-ios) para validar etiquetas físicas e permissões de câmera.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Referência
 
-## Deploy on Vercel
+- [Arquitetura](docs/architecture.md)
+- [Banco de dados](docs/database.md)
+- [Segurança e privacidade](docs/security.md)
+- [Implantação e restauração](docs/deployment.md)
+- [Fluxo do inventário](docs/inventory-workflow.md)
+- [Plano e estado da implementação](IMPLEMENTATION_PLAN.md)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+A adoção de infraestrutura externa e o tratamento de dados reais dependem de autorização institucional.

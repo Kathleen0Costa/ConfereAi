@@ -15,3 +15,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## ConfereAI
+
+- Use pnpm, TypeScript strict e textos de interface em português do Brasil.
+- Valide o acesso à unidade no servidor e aplique RLS em todos os dados privados.
+- Preserve identificadores SIAD como texto, valores como numeric e snapshots históricos.
+- Operações de conferência e importação devem preservar consistência transacional.
+- Mantenha planilhas, nomes de servidores e credenciais fora dos arquivos versionados.
+- Registre decisões e resultados de verificação em IMPLEMENTATION_PLAN.md.
