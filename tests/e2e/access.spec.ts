@@ -12,9 +12,9 @@ test("login responsivo e alternância de visibilidade da senha", async ({
   await expect(page.locator("#password")).toHaveAttribute("type", "text");
   await page.getByRole("button", { name: "Ocultar senha" }).click();
   await expect(page.locator("#password")).toHaveAttribute("type", "password");
-  await expect(
-    page.getByRole("button", { name: "Entrar com Google" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Entrar com Google" })).toHaveCount(
+    process.env.AUTH_GOOGLE_ENABLED === "true" ? 1 : 0,
+  );
 });
 
 test("redireciona rotas privadas e protege downloads sem sessão", async ({

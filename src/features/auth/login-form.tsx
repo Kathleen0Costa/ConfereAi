@@ -5,7 +5,13 @@ import { Eye, EyeSlash, GoogleLogo, SignIn } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { login, loginWithGoogle } from "./actions";
 
-export function LoginForm({ initialMessage }: { initialMessage: string }) {
+export function LoginForm({
+  initialMessage,
+  showGoogle,
+}: {
+  initialMessage: string;
+  showGoogle: boolean;
+}) {
   const [error, action, busy] = useActionState(login, "");
   const [googleError, google, googleBusy] = useActionState(loginWithGoogle, "");
   const [visible, setVisible] = useState(false);
@@ -50,15 +56,19 @@ export function LoginForm({ initialMessage }: { initialMessage: string }) {
           {busy ? "Entrando…" : "Entrar"}
         </Button>
       </form>
-      <div className="divider">
-        <span>ou</span>
-      </div>
-      <form action={google} className="stack">
-        <Button variant="outline" disabled={busy || googleBusy}>
-          <GoogleLogo size={19} />
-          {googleBusy ? "Conectando…" : "Entrar com Google"}
-        </Button>
-      </form>
+      {showGoogle && (
+        <>
+          <div className="divider">
+            <span>ou</span>
+          </div>
+          <form action={google} className="stack">
+            <Button variant="outline" disabled={busy || googleBusy}>
+              <GoogleLogo size={19} />
+              {googleBusy ? "Conectando…" : "Entrar com Google"}
+            </Button>
+          </form>
+        </>
+      )}
     </>
   );
 }

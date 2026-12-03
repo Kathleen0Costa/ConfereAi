@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { authorization, supabase } from "@/lib/supabase/server";
-import { supabaseConfig } from "@/lib/supabase/config";
+import { googleLoginEnabled, supabaseConfig } from "@/lib/supabase/config";
 
 export async function login(_: string, form: FormData) {
   if (!supabaseConfig()) return "A configuração do Supabase está pendente.";
@@ -28,7 +28,9 @@ export async function login(_: string, form: FormData) {
 
 export async function loginWithGoogle(_: string, _form: FormData) {
   void _form;
-  const origin = z.url().safeParse(process.env.NEXT_PUBLIC_APP_URL);
+  if (!googleLoginEnabled()) return "O acesso com Google está desativado.";
+  const env = process.env;
+  const origin = z.url().safeParse(env.NEXT_PUBLIC_APP_URL);
   if (!supabaseConfig() || !origin.success)
     return "O acesso com Google ainda não foi configurado.";
   const db = await supabase();

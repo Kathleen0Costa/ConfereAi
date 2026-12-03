@@ -8,6 +8,7 @@ import {
 import { Brand } from "@/components/brand";
 import { LoginForm } from "@/features/auth/login-form";
 import { authorization } from "@/lib/supabase/server";
+import { googleLoginEnabled } from "@/lib/supabase/config";
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   if (await authorization()) redirect("/dashboard");
@@ -57,7 +58,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           </div>
           <h2>Entrar no ConfereAI</h2>
           <p className="muted intro">Acesse com sua conta institucional.</p>
-          <LoginForm initialMessage={message} />
+          <LoginForm
+            initialMessage={message}
+            showGoogle={googleLoginEnabled()}
+          />
           <p className="access-note">
             <ShieldCheck size={17} /> Acesso restrito a usuários autorizados
           </p>

@@ -10,6 +10,8 @@ A utilização de infraestrutura externa e o tratamento dos dados reais exigem a
 
 ## OAuth Google
 
+O login com Google fica desativado por padrão. Após configurar o provedor, defina `AUTH_GOOGLE_ENABLED=true` no ambiente do servidor e reinicie a aplicação.
+
 Cadastre no Google a URL de callback fornecida pelo provedor Google do Supabase, normalmente `https://<projeto>.supabase.co/auth/v1/callback`. Para o Supabase local, use a URL exibida na configuração local. Configure o client ID e o secret somente no Supabase. Defina a Site URL de produção e permita os retornos `http://localhost:3000/auth/callback` e `https://<domínio>/auth/callback` conforme o ambiente. O valor de `NEXT_PUBLIC_APP_URL` precisa corresponder ao host aberto no navegador. Use uma conta já provisionada, com identidade vinculada ao mesmo usuário Supabase.
 
 ## Backup e restauração
