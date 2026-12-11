@@ -138,7 +138,7 @@ export function Scanner({
             </div>
             <p className="muted">
               {printed
-                ? "Centralize apenas os números impressos na faixa horizontal."
+                ? "Enquadre a plaqueta inteira na faixa, com os números abaixo do código de barras."
                 : "Centralize o código de barras na faixa horizontal."}
             </p>
             <div className="camera">
