@@ -23,6 +23,7 @@ import {
   type ReportRow,
 } from "@/features/exports/reports";
 import { unlistedQuery } from "@/features/unlisted/queries";
+import { checkZip, maxBytes } from "@/features/imports/siad";
 import type { Json, Row } from "@/lib/supabase/database.types";
 
 const options = z.object({
@@ -75,6 +76,16 @@ const headers = [
 ];
 
 export async function GET(request: Request) {
+  return exportDocument(request);
+}
+
+export async function POST(request: Request) {
+  if (new URL(request.url).searchParams.get("kind") !== "official")
+    return new Response("Operação inválida.", { status: 400 });
+  return exportDocument(request);
+}
+
+async function exportDocument(request: Request) {
   if (request.headers.get("sec-fetch-site") === "cross-site")
     return new Response("Acesso negado.", { status: 403 });
   const auth = await authorization();
@@ -101,6 +112,11 @@ export async function GET(request: Request) {
     unit_id: unit.id,
     operation: "export",
   });
+  if (limit.error)
+    return new Response(
+      "Não foi possível verificar a permissão de exportação.",
+      { status: 500 },
+    );
   if (!limit.data)
     return new Response(
       "Limite de exportações atingido. Tente novamente em um minuto.",
@@ -128,17 +144,40 @@ export async function GET(request: Request) {
         return new Response("Inicie a conferência para gerar a planilha.", {
           status: 409,
         });
-      const templatePath = process.env.INVENTORY_TEMPLATE_PATH;
-      if (!templatePath)
-        return new Response(
-          "Modelo oficial indisponível. Configure o arquivo privado no servidor.",
-          { status: 503 },
-        );
-      const template = await readFile(templatePath).catch(() => null);
-      if (!template)
-        return new Response("Modelo oficial indisponível no servidor.", {
-          status: 503,
-        });
+      let template: Buffer | null = null;
+      if (request.method === "POST") {
+        const length = Number(request.headers.get("content-length"));
+        if (!length || length > maxBytes + 16384)
+          return new Response("Selecione um modelo XLSX de até 4 MB.", {
+            status: 413,
+          });
+        try {
+          const file = (await request.formData()).get("template");
+          if (
+            !(file instanceof File) ||
+            !/\.xlsx$/i.test(file.name) ||
+            !file.size ||
+            file.size > maxBytes
+          )
+            throw new Error();
+          template = Buffer.from(await file.arrayBuffer());
+          checkZip(template);
+        } catch {
+          return new Response("Selecione um modelo XLSX válido de até 4 MB.", {
+            status: 400,
+          });
+        }
+      } else if (raw.layout !== "padrao") {
+        const templatePath = process.env.INVENTORY_TEMPLATE_PATH?.trim();
+        template = templatePath
+          ? await readFile(templatePath).catch(() => null)
+          : null;
+        if (!template)
+          return new Response(
+            "Modelo indisponível neste servidor. Volte aos relatórios para anexar o XLSX ou baixar a planilha formatada.",
+            { status: 503 },
+          );
+      }
       const { snapshot, checks, extras } = dataOrThrow(
         await db.rpc("official_export_rows", {
           unit_id: unit.id,
@@ -150,10 +189,17 @@ export async function GET(request: Request) {
         extras: Row<"unlisted_assets">[];
       };
       pending = snapshot.length - checks.length;
-      bytes = await officialWorkbook(
-        template,
-        officialRows(snapshot, checks, extras),
-      );
+      try {
+        bytes = await officialWorkbook(
+          template,
+          officialRows(snapshot, checks, extras),
+        );
+      } catch {
+        return new Response(
+          "O modelo não pôde ser preenchido. Confira as duas abas e os cabeçalhos da planilha oficial ou use a opção de planilha formatada.",
+          { status: 422 },
+        );
+      }
       filename = officialFilename(now);
       contentType = formatTypes.xlsx;
     } else {

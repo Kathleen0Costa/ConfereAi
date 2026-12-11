@@ -25,6 +25,12 @@
 
 ## Homologação
 
+### Exportação formatada e leitura de números impressos
+
+- A exportação aceita um modelo institucional anexado por download e oferece um XLSX formatado independente do arquivo da hospedagem.
+- O scanner mantém os zeros à esquerda e envia somente dígitos. O modo de números impressos processa no navegador a região marcada e rejeita leituras de baixa confiança.
+- A suíte local passou com 23 testes, incluindo o modelo institucional e a planilha gerada sem modelo. O mecanismo de OCR leu uma amostra sintética com zeros à esquerda. A validação com plaquetas físicas permanece pendente.
+
 - Aplicar as migrations no projeto Supabase de homologação, executar o seed privado e provisionar três administradores.
 - Configurar OAuth e executar os testes Playwright com contas autorizadas e sem vínculo. O cenário de escrita requer um projeto descartável e `E2E_WRITE_ENABLED=1`.
 - Instalar o template XLSX original em armazenamento privado e comparar a exportação com o arquivo no Excel institucional.

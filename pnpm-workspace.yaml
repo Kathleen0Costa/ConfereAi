@@ -11,3 +11,5 @@ minimumReleaseAgeExclude:
   - '@next/swc-win32-x64-msvc@16.5.0'
   - eslint-config-next@16.5.0
   - next@16.5.0
+allowBuilds:
+  tesseract.js: false

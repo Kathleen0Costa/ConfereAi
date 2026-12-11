@@ -44,12 +44,39 @@ export default async function Page({
             Inicie a conferência para gerar a planilha oficial.
           </p>
         ) : (
-          <div>
-            <Button asChild>
-              <a href={`/api/exportar?kind=official&session=${id}`}>
-                Exportar planilha oficial
-              </a>
-            </Button>
+          <div className="stack">
+            <div className="actions">
+              <Button asChild>
+                <a
+                  href={`/api/exportar?kind=official&session=${id}&layout=padrao`}
+                >
+                  Baixar planilha formatada
+                </a>
+              </Button>
+              {process.env.INVENTORY_TEMPLATE_PATH && (
+                <Button asChild variant="outline">
+                  <a href={`/api/exportar?kind=official&session=${id}`}>
+                    Exportar com modelo do servidor
+                  </a>
+                </Button>
+              )}
+            </div>
+            <form
+              className="stack"
+              method="post"
+              encType="multipart/form-data"
+              action={`/api/exportar?kind=official&session=${id}`}
+            >
+              <label>
+                Modelo institucional (.xlsx)
+                <input type="file" name="template" accept=".xlsx" required />
+              </label>
+              <div>
+                <Button type="submit" variant="outline">
+                  Preencher e baixar modelo
+                </Button>
+              </div>
+            </form>
           </div>
         )}
       </section>

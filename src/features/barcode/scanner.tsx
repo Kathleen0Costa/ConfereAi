@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Barcode } from "@phosphor-icons/react";
 import type { IScannerControls } from "@zxing/browser";
 import { Button } from "@/components/ui/button";
+import { digitsOnly, recognizeDigits } from "./read-digits";
 
 export function Scanner({
   onCode,
@@ -16,6 +17,10 @@ export function Scanner({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const printedMode = useRef(false);
+  const [printed, setPrinted] = useState(false);
+  const [reading, setReading] = useState(false);
   const controls = useRef<IScannerControls | null>(null);
   const callback = useRef(onCode);
   useEffect(() => {
@@ -71,12 +76,14 @@ export function Scanner({
           },
           preview,
           (result, _, session) => {
-            if (!result || closed || scanned) return;
+            if (!result || closed || scanned || printedMode.current) return;
+            const digits = digitsOnly(result.getText());
+            if (!digits) return;
             scanned = true;
             session.stop();
             if (vibrate.current) navigator.vibrate?.(90);
             setOpen(false);
-            callback.current(result.getText());
+            callback.current(digits);
           },
         );
         if (closed || scanned) {
@@ -130,11 +137,13 @@ export function Scanner({
               </Button>
             </div>
             <p className="muted">
-              Centralize o código de barras na faixa horizontal.
+              {printed
+                ? "Centralize apenas os números impressos na faixa horizontal."
+                : "Centralize o código de barras na faixa horizontal."}
             </p>
             <div className="camera">
               <video ref={video} muted playsInline />
-              <div className="camera-frame" />
+              <div className="camera-frame" ref={frame} />
             </div>
             {message && (
               <p role="alert" className="notice danger">
@@ -158,6 +167,53 @@ export function Scanner({
               </label>
             )}
             <div className="actions">
+              <label className="field-check">
+                <input
+                  type="checkbox"
+                  checked={printed}
+                  disabled={reading}
+                  onChange={(event) => {
+                    printedMode.current = event.target.checked;
+                    setPrinted(printedMode.current);
+                    setMessage("");
+                  }}
+                />
+                Números impressos
+              </label>
+              {printed && (
+                <Button
+                  type="button"
+                  disabled={reading}
+                  onClick={async () => {
+                    const preview = video.current;
+                    const region = frame.current;
+                    if (!preview || !region) return;
+                    setReading(true);
+                    setMessage("");
+                    try {
+                      const digits = await recognizeDigits(preview, region);
+                      if (!preview.isConnected) return;
+                      if (digits) {
+                        setOpen(false);
+                        callback.current(digits);
+                      } else {
+                        setMessage(
+                          "Não foi possível identificar os números com confiança. Ajuste a distância ou digite manualmente.",
+                        );
+                      }
+                    } catch {
+                      if (preview.isConnected)
+                        setMessage(
+                          "A leitura dos números está indisponível. Use o código de barras ou digite manualmente.",
+                        );
+                    } finally {
+                      setReading(false);
+                    }
+                  }}
+                >
+                  {reading ? "Lendo números…" : "Ler números"}
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="outline"

@@ -130,11 +130,53 @@ function fill(
 }
 
 export async function officialWorkbook(
-  template: Buffer,
+  template: Buffer | null,
   rows: ReturnType<typeof officialRows>,
 ) {
   const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.load(template as unknown as ExcelJS.Buffer);
+  if (template) {
+    await workbook.xlsx.load(template as unknown as ExcelJS.Buffer);
+  } else {
+    const sheets = [
+      [
+        "Listagem SIAD",
+        officialHeaders,
+        [22, 22, 24, 24, 56, 20, 21, 24, 28, 22, 22, 46],
+      ],
+      [
+        "Bens não constante na Listagem",
+        unlistedHeaders,
+        [38, 20, 22, 56, 26, 46],
+      ],
+    ] as const;
+    for (const [name, headers, widths] of sheets) {
+      const sheet = workbook.addWorksheet(name, {
+        views: [{ state: "frozen", ySplit: 1 }],
+      });
+      sheet.columns = widths.map((width) => ({ width }));
+      sheet.addRow([...headers]);
+      sheet.getRow(1).height = 36;
+      sheet.getRow(1).eachCell((cell) => {
+        cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+        cell.fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: "FF31445F" },
+        };
+        cell.alignment = { wrapText: true, vertical: "middle" };
+      });
+      const sample = sheet.getRow(2);
+      headers.forEach((_, i) => {
+        sample.getCell(i + 1).alignment = { vertical: "top", wrapText: true };
+      });
+      sample.getCell(name === "Listagem SIAD" ? 2 : 3).numFmt = "@";
+      if (name === "Listagem SIAD") {
+        sample.getCell(4).numFmt = "@";
+        sample.getCell(6).numFmt = '"R$" #,##0.00';
+      }
+      sheet.autoFilter = `A1:${String.fromCharCode(64 + headers.length)}1`;
+    }
+  }
   const [official, unlisted] = workbook.worksheets;
   if (
     workbook.worksheets.length !== 2 ||

@@ -182,7 +182,7 @@ export function parseRows(matrix: string[][]) {
   };
 }
 
-function checkZip(bytes: Buffer) {
+export function checkZip(bytes: Buffer) {
   const end = bytes.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
   if (
     end < 0 ||

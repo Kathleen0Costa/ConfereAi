@@ -9,6 +9,21 @@ import { officialHeaders, unlistedHeaders } from "@/features/imports/siad";
 import { generateReport, safeCsv } from "@/features/exports/reports";
 
 describe("Exportações", () => {
+  it("gera uma planilha formatada sem arquivo de modelo e mantém zeros à esquerda", async () => {
+    const result = await officialWorkbook(null, {
+      official: [["2301701", "000010", "BOM", "000002", "Teste", 42]],
+      unlisted: [],
+    });
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(result as unknown as ExcelJS.Buffer);
+    const [official, unlisted] = workbook.worksheets;
+    expect(official.getRow(1).values).toEqual([, ...officialHeaders]);
+    expect(unlisted.getRow(1).values).toEqual([, ...unlistedHeaders]);
+    expect(official.getCell("B2").value).toBe("000010");
+    expect(official.getCell("F2").numFmt).toContain("R$");
+    expect(official.getCell("A1").font.bold).toBe(true);
+    expect(official.autoFilter).toBe("A1:L2");
+  });
   it.skipIf(!process.env.INVENTORY_TEMPLATE_PATH)(
     "preserva a estrutura básica do modelo institucional configurado",
     async () => {
