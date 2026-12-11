@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Barcode } from "@phosphor-icons/react";
 import type { IScannerControls } from "@zxing/browser";
 import { Button } from "@/components/ui/button";
-import { digitsOnly, recognizeDigits } from "./read-digits";
+import { captureScanFrame, digitsOnly, recognizeDigits } from "./read-digits";
 
 export function Scanner({
   onCode,
@@ -71,8 +71,16 @@ export function Scanner({
           {
             audio: false,
             video: device
-              ? { deviceId: { exact: device } }
-              : { facingMode: { ideal: "environment" } },
+              ? {
+                  deviceId: { exact: device },
+                  width: { ideal: 1920 },
+                  height: { ideal: 1080 },
+                }
+              : {
+                  facingMode: { ideal: "environment" },
+                  width: { ideal: 1920 },
+                  height: { ideal: 1080 },
+                },
           },
           preview,
           (result, _, session) => {
@@ -145,6 +153,11 @@ export function Scanner({
               <video ref={video} muted playsInline />
               <div className="camera-frame" ref={frame} />
             </div>
+            {reading && (
+              <p role="status" className="muted">
+                Imagem congelada. Identificando os números…
+              </p>
+            )}
             {message && (
               <p role="alert" className="notice danger">
                 {message}
@@ -155,6 +168,7 @@ export function Scanner({
                 Câmera
                 <select
                   value={device}
+                  disabled={reading}
                   onChange={(event) => setDevice(event.target.value)}
                 >
                   <option value="">Seleção automática</option>
@@ -188,17 +202,27 @@ export function Scanner({
                     const preview = video.current;
                     const region = frame.current;
                     if (!preview || !region) return;
+                    if (preview.readyState < 2) {
+                      setMessage(
+                        "Aguarde a câmera exibir a plaqueta e tente novamente.",
+                      );
+                      return;
+                    }
                     setReading(true);
                     setMessage("");
+                    let found = false;
                     try {
-                      const digits = await recognizeDigits(preview, region);
+                      preview.pause();
+                      const capture = captureScanFrame(preview, region);
+                      const digits = await recognizeDigits(capture);
                       if (!preview.isConnected) return;
                       if (digits) {
+                        found = true;
                         setOpen(false);
                         callback.current(digits);
                       } else {
                         setMessage(
-                          "Não foi possível identificar os números com confiança. Ajuste a distância ou digite manualmente.",
+                          "Não foi possível ler esta imagem. Reenquadre a plaqueta e toque em Ler números novamente.",
                         );
                       }
                     } catch {
@@ -208,6 +232,14 @@ export function Scanner({
                         );
                     } finally {
                       setReading(false);
+                      if (!found && preview.isConnected) {
+                        await preview.play().catch(() => {
+                          if (preview.isConnected)
+                            setMessage(
+                              "A câmera não voltou a reproduzir. Feche e abra o scanner para tentar novamente.",
+                            );
+                        });
+                      }
                     }
                   }}
                 >

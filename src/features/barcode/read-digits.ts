@@ -8,11 +8,9 @@ const plateCrops = [
   { left: 0, top: 0, width: 1, height: 1 },
 ];
 
-export async function recognizeDigits(
-  video: HTMLVideoElement,
-  frame: HTMLElement,
-) {
-  if (!video.videoWidth || !video.videoHeight) throw new Error();
+export function captureScanFrame(video: HTMLVideoElement, frame: HTMLElement) {
+  if (video.readyState < 2 || !video.videoWidth || !video.videoHeight)
+    throw new Error("A câmera ainda não está pronta.");
 
   const viewport = video.getBoundingClientRect();
   const region = frame.getBoundingClientRect();
@@ -30,9 +28,6 @@ export async function recognizeDigits(
       viewport.top +
       (video.videoHeight * scale - viewport.height) / 2) /
     scale;
-  const canvas = document.createElement("canvas");
-  const context = canvas.getContext("2d");
-  if (!context) throw new Error();
   const width = region.width / scale;
   const height = region.height / scale;
   // Capture one frame so the crops can be compared even if the phone moves.
@@ -52,7 +47,13 @@ export async function recognizeDigits(
     capture.width,
     capture.height,
   );
+  return capture;
+}
 
+async function recognizePrintedDigits(capture: HTMLCanvasElement) {
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error();
   const { createWorker, PSM } = await import("tesseract.js");
   const worker = await createWorker("eng");
   try {
@@ -94,5 +95,25 @@ export async function recognizeDigits(
     return "";
   } finally {
     await worker.terminate();
+  }
+}
+
+export async function recognizeDigits(capture: HTMLCanvasElement) {
+  let printedError: unknown;
+  try {
+    const printed = await recognizePrintedDigits(capture);
+    if (printed) return printed;
+  } catch (error) {
+    printedError = error;
+  }
+
+  // A readable barcode in the same frozen frame can recover the identifier.
+  const { BrowserMultiFormatReader } = await import("@zxing/browser");
+  try {
+    const result = new BrowserMultiFormatReader().decodeFromCanvas(capture);
+    return digitsOnly(result.getText());
+  } catch {
+    if (printedError) throw printedError;
+    return "";
   }
 }

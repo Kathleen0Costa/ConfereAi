@@ -31,6 +31,7 @@
 - O scanner mantém os zeros à esquerda e envia somente dígitos. O modo de números impressos processa no navegador a região marcada e rejeita leituras de baixa confiança.
 - A suíte local passou com 23 testes, incluindo o modelo institucional e a planilha gerada sem modelo. O mecanismo de OCR leu uma amostra sintética com zeros à esquerda. A validação com plaquetas físicas permanece pendente.
 - O OCR agora prioriza a linha inferior da plaqueta inteira e pode confirmar uma leitura com dois recortes concordantes. A captura enviada na conversa foi reproduzida em vídeo e retornou os dígitos esperados.
+- A leitura pausa a prévia e usa uma única captura da faixa. Se o OCR falhar, tenta o código de barras no mesmo quadro e volta à imagem ao vivo se nenhum resultado for encontrado. O teste em Chromium confirmou a pausa e a leitura da imagem anexada mesmo após alterar a fonte de vídeo.
 
 - Aplicar as migrations no projeto Supabase de homologação, executar o seed privado e provisionar três administradores.
 - Configurar OAuth e executar os testes Playwright com contas autorizadas e sem vínculo. O cenário de escrita requer um projeto descartável e `E2E_WRITE_ENABLED=1`.
