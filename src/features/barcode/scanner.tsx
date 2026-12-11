@@ -4,7 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { Barcode } from "@phosphor-icons/react";
 import type { IScannerControls } from "@zxing/browser";
 import { Button } from "@/components/ui/button";
-import { captureScanFrame, digitsOnly, recognizeDigits } from "./read-digits";
+import {
+  captureScanFrame,
+  digitsOnly,
+  disposeScanner,
+  isScannerBusy,
+  recognizeDigits,
+} from "./read-digits";
 
 export function Scanner({
   onCode,
@@ -46,6 +52,7 @@ export function Scanner({
     modal.showModal();
     return () => {
       if (modal.open) modal.close();
+      if (!isScannerBusy()) void disposeScanner().catch(() => {});
     };
   }, [open]);
 
@@ -232,6 +239,10 @@ export function Scanner({
                         );
                     } finally {
                       setReading(false);
+                      if (found || !preview.isConnected) {
+                        if (!isScannerBusy())
+                          void disposeScanner().catch(() => {});
+                      }
                       if (!found && preview.isConnected) {
                         await preview.play().catch(() => {
                           if (preview.isConnected)

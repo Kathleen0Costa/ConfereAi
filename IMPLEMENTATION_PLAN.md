@@ -32,6 +32,7 @@
 - A suíte local passou com 23 testes, incluindo o modelo institucional e a planilha gerada sem modelo. O mecanismo de OCR leu uma amostra sintética com zeros à esquerda. A validação com plaquetas físicas permanece pendente.
 - O OCR agora prioriza a linha inferior da plaqueta inteira e pode confirmar uma leitura com dois recortes concordantes. A captura enviada na conversa foi reproduzida em vídeo e retornou os dígitos esperados.
 - A leitura pausa a prévia e usa uma única captura da faixa. Se o OCR falhar, tenta o código de barras no mesmo quadro e volta à imagem ao vivo se nenhum resultado for encontrado. O teste em Chromium confirmou a pausa e a leitura da imagem anexada mesmo após alterar a fonte de vídeo.
+- O leitor foi substituído pelo código fornecido, com suporte a rotações, seleção de candidatos e reutilização do worker. Dois recortes concordantes são usados para plaquetas com sete dígitos, hífen e dígito final. O pipeline atualizado retornou `18170030` na captura de referência, com o fallback de código de barras desabilitado durante o teste.
 
 - Aplicar as migrations no projeto Supabase de homologação, executar o seed privado e provisionar três administradores.
 - Configurar OAuth e executar os testes Playwright com contas autorizadas e sem vínculo. O cenário de escrita requer um projeto descartável e `E2E_WRITE_ENABLED=1`.
